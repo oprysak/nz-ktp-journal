@@ -367,3 +367,5 @@ button.logo:focus-visible { outline: 2px solid var(--primary); outline-offset: 2
 .jc-plan svg { flex: none; }
 .pill.upd { background: var(--primary); color: #fff; font-weight: 600; cursor: pointer; }
 .pill.upd:hover { filter: brightness(1.1); }
+.beta-opt { display: flex; gap: 10px; align-items: flex-start; margin-top: 14px; padding: 12px; border: 1px solid var(--border); border-radius: 10px; cursor: pointer; }
+.beta-opt input { margin-top: 3px; }
