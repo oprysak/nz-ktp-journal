@@ -671,6 +671,11 @@ async function undoBatch(batchId) {
 const RELEASES_URL = (PKG.homepage || '').replace(/\/$/, '') + '/releases/latest';
 let updateInfo = null; // { version, notes, downloaded, canInstall, url }
 let autoUpdater = null;
+// Бета-оновлення (теги v0.3.0-beta.1): лише для тих, хто ввімкнув; у бета-версії — увімкнено за замовчуванням.
+function betaUpdates() {
+  const v = appMeta().betaUpdates;
+  return typeof v === 'boolean' ? v : app.getVersion().includes('-');
+}
 
 function setupUpdater() {
   if (DEMO || !app.isPackaged || !PKG.homepage) return;
@@ -682,6 +687,8 @@ function setupUpdater() {
   const canInstall = process.platform === 'win32';
   autoUpdater.autoDownload = canInstall;
   autoUpdater.autoInstallOnAppQuit = canInstall;
+  autoUpdater.allowPrerelease = betaUpdates();
+  autoUpdater.allowDowngrade = false;
   const notesText = (n) => (Array.isArray(n) ? n.map((x) => x.note).join('\n') : String(n || '')).replace(/<[^>]+>/g, '').trim();
   autoUpdater.on('update-available', (info) => {
     updateInfo = { version: info.version, notes: notesText(info.releaseNotes), downloaded: false, canInstall, url: RELEASES_URL };
@@ -736,6 +743,7 @@ function stateForUi() {
     dataDir: store.dir,
     version: app.getVersion(),
     update: updateInfo,
+    betaUpdates: betaUpdates(),
     releasesUrl: PKG.homepage ? RELEASES_URL : null,
     author: PKG.author || null,
   };
@@ -917,6 +925,20 @@ function registerIpc() {
     const r = await autoUpdater.checkForUpdates();
     const latest = r && r.updateInfo && r.updateInfo.version;
     return { ok: true, latest, current: app.getVersion(), newer: !!latest && latest !== app.getVersion() && !!updateInfo, update: updateInfo };
+  });
+  handle('update:setBeta', async (on) => {
+    const m = appMeta();
+    m.betaUpdates = !!on;
+    saveMeta(m);
+    if (autoUpdater) {
+      autoUpdater.allowPrerelease = !!on;
+      if (!on && updateInfo && String(updateInfo.version).includes('-')) {
+        updateInfo = null; // запропонована бета більше не актуальна
+        send('update-state', null);
+      }
+      autoUpdater.checkForUpdates().catch(() => {});
+    }
+    return stateForUi();
   });
   handle('update:install', async () => {
     if (autoUpdater && updateInfo && updateInfo.downloaded && updateInfo.canInstall) {

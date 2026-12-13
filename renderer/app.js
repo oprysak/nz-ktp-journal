@@ -174,7 +174,8 @@ function aboutDialog() {
       <span class="k">Автор</span><span>${esc(a.name || '—')}</span>
       <span class="k">Пошта</span><span>${a.email ? `<a href="mailto:${esc(a.email)}">${esc(a.email)}</a>` : '—'}</span>
       <span class="k">Дані</span><span class="mono small" style="word-break:break-all">${esc(S.app.dataDir)}</span></div>
-      <p class="hint">Файли планування, історія записів і резервні копії зберігаються лише на цьому комп’ютері. Оцінки й відвідуваність утиліта не змінює.</p></div>
+      <p class="hint">Файли планування, історія записів і резервні копії зберігаються лише на цьому комп’ютері. Оцінки й відвідуваність утиліта не змінює.</p>
+      <label class="beta-opt"><input type="checkbox" data-change="beta" ${S.app.betaUpdates ? 'checked' : ''}> <span><b>Отримувати бета-версії</b><br><span class="hint">Попередні версії з новими можливостями для тестування. Можуть містити помилки.</span></span></label></div>
     <div class="modal-foot"><button class="btn ghost" data-act="open-data">Відкрити папку даних</button><span class="grow"></span><button class="btn" data-act="check-update">Перевірити оновлення</button></div>`,
     'sm',
   );
@@ -1369,6 +1370,14 @@ document.addEventListener('input', (e) => {
 document.addEventListener('change', (e) => {
   const el = e.target;
   if (el.dataset && el.dataset.change === 'semester') return setSemester(el.value);
+  if (el.dataset && el.dataset.change === 'beta') {
+    api.setBetaUpdates(el.checked).then((st) => {
+      if (st && st.version) S.app = st;
+      renderTop();
+      toast(el.checked ? 'Бета-версії ввімкнено — застосунок перевірить оновлення' : 'Бета-версії вимкнено');
+    });
+    return;
+  }
   if (el.dataset && el.dataset.act === 'edit') saveEdit(Number(el.dataset.idx), el.dataset.field, el.value);
 });
 document.addEventListener('keydown', (e) => {
@@ -1425,6 +1434,10 @@ api.on('conn-state', (c) => {
 });
 api.on('update-state', (u) => {
   if (!S.app) return;
+  if (!u) {
+    S.app.update = null;
+    return renderTop();
+  }
   const first = !S.app.update;
   S.app.update = u;
   renderTop();

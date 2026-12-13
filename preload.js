@@ -28,6 +28,7 @@ contextBridge.exposeInMainWorld('api', {
   saveReport: inv('report:save'),
   openFolder: inv('folder:open'),
   checkUpdate: inv('update:check'),
+  setBetaUpdates: inv('update:setBeta'),
   installUpdate: inv('update:install'),
   pathForFile: (file) => webUtils.getPathForFile(file),
   on: (channel, cb) => {
