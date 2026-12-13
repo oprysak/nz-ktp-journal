@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; script-src 'self'" />
+    <title>КТП → журнал nz.ua</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <button class="logo" data-act="go-home" title="Головна — усі класи" aria-label="Головна — усі класи">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 7h10M5 12h14M5 17h8" /><path d="M17 15l2 2 3-4" /></svg>
+        </button>
+        <div>
+          <div class="title">КТП → журнал nz.ua <button class="ver" id="ver" data-act="about" title="Про програму"></button></div>
+          <div class="subtitle">Заповнення № уроків, тем і ДЗ з календарно-тематичного планування</div>
+        </div>
+      </div>
+      <div class="top-actions" id="topActions"></div>
+    </header>
+    <main id="view"><div class="loading">Завантаження…</div></main>
+    <div id="modalRoot"></div>
+    <div id="toast" class="toast" hidden></div>
+    <script src="app.js"></script>
+  </body>
+</html>

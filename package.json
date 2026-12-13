@@ -1,0 +1,70 @@
+{
+  "name": "nz-ktp-journal",
+  "productName": "КТП → журнал nz.ua",
+  "version": "0.2.2",
+  "author": {
+    "name": "Оприсак Ігор",
+    "email": "ihor.oprysak@gmail.com"
+  },
+  "description": "Заповнення № уроків, тем і ДЗ у журналі nz.ua з Excel-файлу календарно-тематичного планування",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "demo": "electron . --demo",
+    "test": "node test/test.js",
+    "dist": "electron-builder"
+  },
+  "build": {
+    "appId": "ua.school.nz-ktp-journal",
+    "productName": "KTP-nz-journal",
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**",
+      "renderer/**",
+      "package.json"
+    ],
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "category": "public.app-category.education"
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "zip"
+      ]
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "oprysak",
+        "repo": "nz-ktp-journal",
+        "releaseType": "release"
+      }
+    ],
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "artifactName": "KTP-nz-journal-Setup-${version}.${ext}",
+      "shortcutName": "КТП → журнал nz.ua",
+      "uninstallDisplayName": "КТП → журнал nz.ua"
+    }
+  },
+  "devDependencies": {
+    "electron": "^33.4.11",
+    "electron-builder": "^25.1.8"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
+  },
+  "homepage": "https://github.com/oprysak/nz-ktp-journal",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/oprysak/nz-ktp-journal.git"
+  }
+}

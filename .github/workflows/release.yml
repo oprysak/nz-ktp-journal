@@ -1,0 +1,42 @@
+# Збірка й публікація релізу: запускається, коли в репозиторій надсилають тег версії (наприклад, v0.2.3).
+# Збирає застосунок для macOS (Apple Silicon та Intel) і Windows та викладає файли на сторінку Releases.
+# Звідти ж застосунок у вчителів перевіряє оновлення.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            args: --mac --arm64 --x64
+          - os: windows-latest
+            args: --win --x64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm test
+
+      - name: Build and publish
+        run: npx electron-builder ${{ matrix.args }} --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # застосунок не підписаний — не шукати сертифікати
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
