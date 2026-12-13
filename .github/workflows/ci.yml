@@ -29,7 +29,7 @@ jobs:
       matrix:
         include:
           - os: macos-latest
-            args: --mac --arm64 --x64
+            args: --mac --arm64
             name: macOS
           - os: windows-latest
             args: --win --x64

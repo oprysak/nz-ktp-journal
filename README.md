@@ -20,7 +20,8 @@
 |---|---|
 | Windows 10/11 | `KTP-nz-journal-Setup-<версія>.exe` (встановлення без прав адміністратора) |
 | macOS (Apple Silicon M1–M4) | `KTP-nz-journal-<версія>-arm64.dmg` |
-| macOS (Intel) | `KTP-nz-journal-<версія>.dmg` |
+
+Mac з процесором Intel окремо не підтримується.
 
 **Перший запуск.** Застосунок не підписаний сертифікатом, тому система перепитає:
 - Windows: «Windows захистила ваш ПК» → **Докладніше** → **Усе одно запустити**.
@@ -73,7 +74,7 @@ git tag v0.2.4 && git push origin v0.2.4
 можна прямо з гілки зміни — `npm version 0.3.0-beta.1 --no-git-tag-version`, коміт, `git tag v0.3.0-beta.1`, `git push origin v0.3.0-beta.1`.
 Такий реліз позначається на GitHub як попередня версія, і решта користувачів його не бачать.
 
-Workflow **Release** збирає застосунок для macOS (Apple Silicon та Intel) і Windows і викладає його в Releases;
+Workflow **Release** збирає застосунок для Windows і macOS (Apple Silicon) і викладає його в Releases;
 встановлені копії бачать оновлення автоматично (Windows ставить його сама, macOS показує посилання).
 
 ## Автор
