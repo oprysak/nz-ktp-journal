@@ -459,7 +459,7 @@ function rowHtml(it) {
   const orig = origRow(it);
   const pend = S.pending[it.planIdx] || {};
   const sel = S.selected.has(it.planIdx);
-  const checked = it.status === 'match' || sel;
+  const checked = it.status === 'match' || it.hwOnlyDiff || sel;
   const disabled = !it.writable;
   let topicCell;
   if (it.writable && !l.topic) {

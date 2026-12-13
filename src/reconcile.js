@@ -193,6 +193,8 @@ function reconcile({ plan, journal, today, rebinds = {}, excludedTypes = DEFAULT
     const writable = cmp.status === 'empty' || cmp.status === 'partial';
     // урок записано (є тема), але ДЗ у журналі порожнє — навіть якщо в КТП ДЗ теж немає
     const noHw = !!norm(l.topic) && !norm(l.hw);
+    // відрізняється лише ДЗ: урок записаний, у лічильниках «відрізняється» не враховується (позначка — на самому рядку)
+    const hwOnlyDiff = cmp.status === 'differs' && cmp.diffs.every((d) => d.field === 'hw');
     items.push({
       kind: 'bound',
       planIdx: idx,
@@ -204,6 +206,7 @@ function reconcile({ plan, journal, today, rebinds = {}, excludedTypes = DEFAULT
           ? 'Записано, ДЗ немає'
           : { match: 'Записано, збігається', empty: 'Порожньо', differs: 'Відрізняється', partial: partialLabel(cmp.missing) }[cmp.status],
       noHw,
+      hwOnlyDiff,
       diffs: cmp.diffs,
       missing: cmp.missing,
       debt,
@@ -234,15 +237,16 @@ function reconcile({ plan, journal, today, rebinds = {}, excludedTypes = DEFAULT
   items.sort((a, b) => (a.lesson.date < b.lesson.date ? -1 : a.lesson.date > b.lesson.date ? 1 : a.lesson.order - b.lesson.order));
 
   const bound = items.filter((i) => i.kind === 'bound');
+  const recordedOk = (i) => i.status === 'match' || i.hwOnlyDiff; // записано; різниця лише в ДЗ не рахується
   const stats = {
     totalLessons: usable.length,
-    match: bound.filter((i) => i.status === 'match' && !i.noHw).length, // записано й збігається, ДЗ є
-    recorded: bound.filter((i) => i.status === 'match').length, // записано й збігається (з ДЗ чи без)
+    match: bound.filter((i) => recordedOk(i) && !i.noHw).length, // записано й збігається, ДЗ є
+    recorded: bound.filter(recordedOk).length, // записано й збігається (з ДЗ чи без)
     debt: items.filter((i) => i.debt).length,
     debtWritable: bound.filter((i) => i.debt && i.writable).length,
     partial: bound.filter((i) => i.status === 'partial' || (i.status === 'match' && i.noHw)).length, // частково: бракує ДЗ чи №
     noHw: items.filter((i) => i.noHw).length, // усі записані уроки без ДЗ (фільтр «Немає ДЗ»)
-    differs: bound.filter((i) => i.status === 'differs').length,
+    differs: bound.filter((i) => i.status === 'differs' && !i.hwOnlyDiff).length, // лише тема чи № — ДЗ не враховується
     future: bound.filter((i) => i.future && i.status !== 'match').length,
     noLesson: noLesson.length,
     planRows: planRows.length,

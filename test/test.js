@@ -120,6 +120,23 @@ const t = async (name, fn) => {
     w = R.planHwChange({ topic: 'А', number: '1', hw: 'Те  саме' }, 'Те саме', 'Те  саме');
     assert.strictEqual(w.changes.length, 0);
   });
+  await t('різниця лише в ДЗ не рахується як «відрізняється»', () => {
+    const journal = { semester: {}, rows: [
+      { scheduleId: '1', date: '2026-09-01', number: '1', topic: 'Тема А', hw: 'старе ДЗ', typeLabel: '' },
+      { scheduleId: '2', date: '2026-09-02', number: '2', topic: 'Інша тема', hw: '', typeLabel: '' },
+    ] };
+    const plan = { rows: [
+      { number: '1', date: '2026-09-01', topic: 'Тема А', hw: 'нове ДЗ' },
+      { number: '2', date: '2026-09-02', topic: 'Тема Б', hw: '' },
+    ] };
+    const { items, stats } = R.reconcile({ plan, journal, today: '2026-09-10' });
+    const a = items.find((i) => i.planIdx === 0);
+    const b = items.find((i) => i.planIdx === 1);
+    assert.deepStrictEqual([a.status, a.hwOnlyDiff], ['differs', true]); // позначка на рядку лишається
+    assert.deepStrictEqual([b.status, b.hwOnlyDiff], ['differs', false]);
+    assert.strictEqual(stats.differs, 1); // лише урок, де відрізняється тема
+    assert.strictEqual(stats.recorded, 1); // урок із різним ДЗ вважається записаним
+  });
   await t('звірка на демо-даних збігається з дизайном', async () => {
     const plan = parsePlanBuffer(demoPlanWorkbookBuffer(), 'Інформатика 11-Б.xlsx');
     const bridge = new DemoBridge();
